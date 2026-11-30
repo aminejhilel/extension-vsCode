@@ -1,0 +1,100 @@
+{
+  "name": "aj-font",
+  "displayName": "AJ-font — Professional Typography Studio",
+  "description": "Customize VS Code editor, terminal, and markdown typography with curated presets, fonts, weights, line heights, and letter spacing.",
+  "version": "1.0.1",
+  "publisher": "aj-font",
+  "author": {
+    "name": "Jhilel Amine",
+    "email": ""
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "keywords": [
+    "font",
+    "typography",
+    "editor",
+    "jetbrains mono",
+    "fira code",
+    "cascadia code",
+    "ligatures",
+    "arabic"
+  ],
+  "icon": "media/icon.png",
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aj-font.openStudio",
+        "title": "AJ-font: Open Typography Studio",
+        "category": "AJ-font"
+      },
+      {
+        "command": "aj-font.applyPreset",
+        "title": "AJ-font: Quick Apply Preset...",
+        "category": "AJ-font"
+      },
+      {
+        "command": "aj-font.resetFonts",
+        "title": "AJ-font: Reset to Default Fonts",
+        "category": "AJ-font"
+      },
+      {
+        "command": "aj-font.toggleLigatures",
+        "title": "AJ-font: Toggle Font Ligatures",
+        "category": "AJ-font"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aj-font-sidebar",
+          "title": "AJ-font",
+          "icon": "media/activity-bar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "aj-font-sidebar": [
+        {
+          "type": "webview",
+          "id": "ajFont.typographyStudio",
+          "name": "Typography Studio"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AJ-font",
+      "properties": {
+        "ajFont.preset": {
+          "type": "string",
+          "default": "modern",
+          "description": "Active typography preset in AJ-font."
+        },
+        "ajFont.applyToTerminal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Apply font family and size to integrated terminal."
+        },
+        "ajFont.applyToMarkdown": {
+          "type": "boolean",
+          "default": true,
+          "description": "Apply font to markdown preview."
+        },
+        "ajFont.enableLigatures": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable font ligatures in editor."
+        }
+      }
+    }
+  }
+}

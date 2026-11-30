@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AJ-font — Dashboard & Website Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 20 12 4 20 20"></polyline>
+            <line x1="6.8" y1="14.5" x2="17.2" y2="14.5"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>AJ-font</h2>
+          <span>Typography Hub</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="websites">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          Saved Websites
+          <span class="badge" id="websitesCountBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="global">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7V4h16v3"></path>
+            <path d="M9 20h6"></path>
+            <path d="M12 4v16"></path>
+          </svg>
+          Global Fallback
+        </button>
+
+        <button class="nav-item" data-tab="backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Backup & Export
+        </button>
+
+        <button class="nav-item" data-tab="about">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          About & Presets
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-switcher">
+          <button id="themeLightBtn" class="theme-chip" title="Light Theme">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            Light
+          </button>
+          <button id="themeDarkBtn" class="theme-chip active" title="Dark Theme">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            Dark
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Tab 1: Saved Websites -->
+      <section id="tab-websites" class="tab-pane active">
+        <header class="pane-header">
+          <div>
+            <h1>Saved Websites</h1>
+            <p class="subtitle">Manage typography preferences for specific domains.</p>
+          </div>
+          <button id="clearAllBtn" class="btn btn-danger-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Clear All Sites
+          </button>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="websiteSearchInput" placeholder="Filter websites by domain name..." class="search-input">
+        </div>
+
+        <!-- Websites Table / Grid -->
+        <div class="table-container">
+          <table class="websites-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Domain</th>
+                <th>Font Family</th>
+                <th>Weight</th>
+                <th>Size</th>
+                <th>Line Height</th>
+                <th>Spacing</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="websitesTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+
+          <!-- Empty State -->
+          <div id="emptyWebsitesState" class="empty-state hidden">
+            <div class="empty-icon">🌐</div>
+            <h3>No websites saved yet</h3>
+            <p>Customize typography on any website using the AJ-font extension popup, and it will be saved here automatically.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Global Fallback -->
+      <section id="tab-global" class="tab-pane">
+        <header class="pane-header">
+          <div>
+            <h1>Global Typography Profile</h1>
+            <p class="subtitle">Apply fallback typography to all web pages automatically unless overridden by per-site settings.</p>
+          </div>
+          <button id="saveGlobalBtn" class="btn btn-primary">Save Global Profile</button>
+        </header>
+
+        <div class="card settings-card">
+          <div class="form-row-toggle">
+            <div>
+              <h3>Enable Global Fallback</h3>
+              <p class="muted">When active, unconfigured websites will inherit this typography profile.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="globalEnableToggle">
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <hr class="card-divider">
+
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label for="globalFontSelect">Font Family</label>
+              <select id="globalFontSelect" class="custom-select">
+                <option value="Inter" selected>Inter</option>
+                <option value="Roboto">Roboto</option>
+                <option value="Poppins">Poppins</option>
+                <option value="JetBrains Mono">JetBrains Mono</option>
+                <option value="Playfair Display">Playfair Display</option>
+                <option value="Literata">Literata</option>
+                <option value="Cairo">Cairo</option>
+                <option value="system-ui">System UI (Native)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="globalFontWeight">Font Weight</label>
+              <select id="globalFontWeight" class="custom-select">
+                <option value="300">300 Light</option>
+                <option value="400" selected>400 Regular</option>
+                <option value="500">500 Medium</option>
+                <option value="600">600 SemiBold</option>
+                <option value="700">700 Bold</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="globalFontSize">Font Size Multiplier</label>
+              <input type="range" id="globalFontSize" min="80" max="140" step="2" value="100" class="custom-range">
+              <span id="globalFontSizeDisplay" class="range-display">100%</span>
+            </div>
+
+            <div class="form-group">
+              <label for="globalLineHeight">Line Height</label>
+              <input type="range" id="globalLineHeight" min="1.2" max="2.2" step="0.05" value="1.6" class="custom-range">
+              <span id="globalLineHeightDisplay" class="range-display">1.6x</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Backup & Export -->
+      <section id="tab-backup" class="tab-pane">
+        <header class="pane-header">
+          <div>
+            <h1>Backup & Synchronization</h1>
+            <p class="subtitle">Export all saved website configurations or restore from an existing JSON backup.</p>
+          </div>
+        </header>
+
+        <div class="backup-grid">
+          <div class="card backup-card">
+            <div class="card-icon">📤</div>
+            <h3>Export Settings</h3>
+            <p class="muted">Download a complete JSON file containing all saved typography configurations and custom site profiles.</p>
+            <button id="exportJsonBtn" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export JSON Backup
+            </button>
+          </div>
+
+          <div class="card backup-card">
+            <div class="card-icon">📥</div>
+            <h3>Import Settings</h3>
+            <p class="muted">Restore website typography settings from an AJ-font JSON backup file.</p>
+            <label class="btn btn-secondary file-upload-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Select Backup File
+              <input type="file" id="importJsonInput" accept=".json" class="hidden-file-input">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: About -->
+      <section id="tab-about" class="tab-pane">
+        <header class="pane-header">
+          <div>
+            <h1>About AJ-font</h1>
+            <p class="subtitle">Professional Website Typography Customizer • Version 1.0.0</p>
+          </div>
+        </header>
+
+        <div class="about-grid">
+          <div class="card">
+            <h3>Curated Typography Presets</h3>
+            <div class="presets-info-list">
+              <div class="preset-info-item">
+                <span class="preset-name">Modern</span>
+                <span class="preset-desc">Inter font with refined sans-serif metrics for sleek UI clarity.</span>
+              </div>
+              <div class="preset-info-item">
+                <span class="preset-name">Minimal</span>
+                <span class="preset-desc">Native OS system-ui typography with zero web-font overhead.</span>
+              </div>
+              <div class="preset-info-item">
+                <span class="preset-name">Developer</span>
+                <span class="preset-desc">JetBrains Mono monospaced font tailored for reading technical docs and code.</span>
+              </div>
+              <div class="preset-info-item">
+                <span class="preset-name">Elegant</span>
+                <span class="preset-desc">Playfair Display serif styling for longform magazines, essays, and portfolios.</span>
+              </div>
+              <div class="preset-info-item">
+                <span class="preset-name">Reading</span>
+                <span class="preset-desc">Literata font with generous line-height for deep, eye-friendly immersion.</span>
+              </div>
+              <div class="preset-info-item">
+                <span class="preset-name">Arabic Typography</span>
+                <span class="preset-desc">Cairo & Amiri fonts crafted specifically for balanced Arabic typography and RTL layouts.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Extension Architecture & Security</h3>
+            <ul class="features-list">
+              <li><strong>Manifest V3:</strong> Built in strict adherence to Google Chrome's latest security standards.</li>
+              <li><strong>Icon & SVG Protection:</strong> Uses smart CSS exclusions so icons (FontAwesome, Material Symbols, SVGs) are never damaged.</li>
+              <li><strong>SPA Persistence:</strong> Equipped with MutationObserver to preserve typography during Next.js, React, and Vue client-side navigation.</li>
+              <li><strong>Privacy First:</strong> Operates 100% locally with Chrome Storage API; zero user telemetry or external tracking.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Operation completed</div>
+
+  <script src="options.js"></script>
+</body>
+</html>
