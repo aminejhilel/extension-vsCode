@@ -7,6 +7,7 @@ AJ-font is a native Visual Studio Code extension that provides a centralized stu
 ## 🚀 Features
 
 - **Activity Bar & Sidebar Studio:** Dedicated **AJ-font** icon in the VS Code Activity Bar with a live preview interactive studio.
+- **Light, Dark & Auto Modes:** Switch the Typography Studio UI between **Light Mode**, **Dark Mode**, and **Auto (VS Code theme)**, plus a one-click **VS Code Light / Dark Mode** toggle.
 - **Curated Professional Presets:**
   - ⚡ **Modern:** Cascadia Code / Segoe UI with crisp metrics.
   - 💎 **Minimal:** Native Consolas monospace for distraction-free coding.
@@ -27,6 +28,7 @@ AJ-font is a native Visual Studio Code extension that provides a centralized stu
   - `AJ-font: Quick Apply Preset...`
   - `AJ-font: Reset to Default Fonts`
   - `AJ-font: Toggle Font Ligatures`
+  - `AJ-font: Toggle Light / Dark Mode`
 
 ---
 

@@ -2,7 +2,7 @@
   "name": "aj-font",
   "displayName": "AJ-font — Professional Typography Studio",
   "description": "Customize VS Code editor, terminal, and markdown typography with curated presets, fonts, weights, line heights, and letter spacing.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "aj-font",
   "author": {
     "name": "Jhilel Amine",
@@ -51,6 +51,11 @@
         "command": "aj-font.toggleLigatures",
         "title": "AJ-font: Toggle Font Ligatures",
         "category": "AJ-font"
+      },
+      {
+        "command": "aj-font.toggleLightMode",
+        "title": "AJ-font: Toggle Light / Dark Mode",
+        "category": "AJ-font"
       }
     ],
     "viewsContainers": {
@@ -93,6 +98,16 @@
           "type": "boolean",
           "default": true,
           "description": "Enable font ligatures in editor."
+        },
+        "ajFont.uiTheme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "default": "auto",
+          "description": "Typography Studio panel appearance mode (auto, light, or dark)."
         }
       }
     }

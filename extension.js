@@ -145,6 +145,51 @@ async function resetTypographySettings() {
 }
 
 /**
+ * Toggle VS Code workbench color theme between Light and Dark,
+ * preserving the user's previously used light/dark theme names.
+ */
+async function toggleVscodeLightDarkMode(context) {
+  const workbenchConfig = vscode.workspace.getConfiguration('workbench');
+  const currentTheme = workbenchConfig.get('colorTheme');
+  const kind = vscode.window.activeColorTheme.kind;
+  const isCurrentlyLight =
+    kind === vscode.ColorThemeKind.Light ||
+    kind === vscode.ColorThemeKind.HighContrastLight;
+
+  if (isCurrentlyLight) {
+    if (currentTheme) {
+      await context.globalState.update('ajFontLastLightTheme', currentTheme);
+    }
+    const targetDark =
+      context.globalState.get('ajFontLastDarkTheme') || 'Default Dark Modern';
+    await workbenchConfig.update(
+      'colorTheme',
+      targetDark,
+      vscode.ConfigurationTarget.Global
+    );
+    vscode.window.showInformationMessage(
+      `AJ-font: Switched VS Code to Dark Mode (${targetDark}).`
+    );
+    return 'dark';
+  } else {
+    if (currentTheme) {
+      await context.globalState.update('ajFontLastDarkTheme', currentTheme);
+    }
+    const targetLight =
+      context.globalState.get('ajFontLastLightTheme') || 'Default Light Modern';
+    await workbenchConfig.update(
+      'colorTheme',
+      targetLight,
+      vscode.ConfigurationTarget.Global
+    );
+    vscode.window.showInformationMessage(
+      `AJ-font: Switched VS Code to Light Mode (${targetLight}).`
+    );
+    return 'light';
+  }
+}
+
+/**
  * Webview View Provider for the Activity Bar Sidebar
  */
 class TypographyStudioViewProvider {
@@ -152,6 +197,14 @@ class TypographyStudioViewProvider {
     this._extensionUri = extensionUri;
     this._context = context;
     this._view = null;
+  }
+
+  _getCurrentVscodeThemeKind() {
+    const kind = vscode.window.activeColorTheme.kind;
+    return kind === vscode.ColorThemeKind.Light ||
+      kind === vscode.ColorThemeKind.HighContrastLight
+      ? 'light'
+      : 'dark';
   }
 
   resolveWebviewView(webviewView) {
@@ -179,9 +232,33 @@ class TypographyStudioViewProvider {
           }
           break;
 
-        case 'getInitialState':
+        case 'setUiTheme': {
+          const mode = ['auto', 'light', 'dark'].includes(data.theme) ? data.theme : 'auto';
+          await this._context.globalState.update('ajFontUiTheme', mode);
+          const ajConfig = vscode.workspace.getConfiguration('ajFont');
+          await ajConfig.update('uiTheme', mode, vscode.ConfigurationTarget.Global);
+          break;
+        }
+
+        case 'toggleVscodeTheme': {
+          const nextMode = await toggleVscodeLightDarkMode(this._context);
+          if (this._view) {
+            this._view.webview.postMessage({
+              type: 'vscodeThemeChanged',
+              vscodeThemeKind: nextMode
+            });
+          }
+          break;
+        }
+
+        case 'getInitialState': {
           const saved = this._context.globalState.get('ajFontCurrentSettings');
           const editorConfig = vscode.workspace.getConfiguration('editor');
+          const ajConfig = vscode.workspace.getConfiguration('ajFont');
+          const uiTheme =
+            this._context.globalState.get('ajFontUiTheme') ||
+            ajConfig.get('uiTheme') ||
+            'auto';
           const current = saved || {
             fontFamily: editorConfig.get('fontFamily') || "'Cascadia Code', monospace",
             fontSize: editorConfig.get('fontSize') || 14,
@@ -193,32 +270,86 @@ class TypographyStudioViewProvider {
             applyToTerminal: true,
             applyToMarkdown: true
           };
-          webviewView.webview.postMessage({ type: 'initialState', settings: current });
+          webviewView.webview.postMessage({
+            type: 'initialState',
+            settings: current,
+            uiTheme,
+            vscodeThemeKind: this._getCurrentVscodeThemeKind()
+          });
           break;
+        }
       }
     });
+  }
+
+  notifyThemeChange() {
+    if (this._view) {
+      this._view.webview.postMessage({
+        type: 'vscodeThemeChanged',
+        vscodeThemeKind: this._getCurrentVscodeThemeKind()
+      });
+    }
   }
 
   _getHtmlForWebview(webview) {
     const logoUri = webview.asWebviewUri(vscode.Uri.joinPath(this._extensionUri, 'media', 'logo.png'));
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AJ-font Typography Studio</title>
   <style>
-    :root {
+    :root,
+    html[data-theme="auto"] {
       --bg: var(--vscode-sideBar-background);
       --fg: var(--vscode-foreground);
-      --accent: var(--vscode-button-background, #6366f1);
-      --accent-hover: var(--vscode-button-hoverBackground, #4f46e5);
-      --border: var(--vscode-widget-border, rgba(255,255,255,0.1));
-      --card-bg: var(--vscode-editorWidget-background, rgba(255,255,255,0.04));
+      --muted: var(--vscode-descriptionForeground);
+      --accent: var(--vscode-button-background, #2563eb);
+      --accent-hover: var(--vscode-button-hoverBackground, #1d4ed8);
+      --accent-fg: var(--vscode-button-foreground, #ffffff);
+      --border: var(--vscode-widget-border, rgba(128,128,128,0.22));
+      --card-bg: var(--vscode-editorWidget-background, rgba(128,128,128,0.08));
       --input-bg: var(--vscode-input-background, #1e1e1e);
       --input-fg: var(--vscode-input-foreground, #cccccc);
+      --pill-active-bg: var(--accent);
+      --pill-active-fg: var(--accent-fg);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-fg: #ffffff;
+      --border: #cbd5e1;
+      --card-bg: #ffffff;
+      --input-bg: #ffffff;
+      --input-fg: #0f172a;
+      --pill-active-bg: #2563eb;
+      --pill-active-fg: #ffffff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1221;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-fg: #ffffff;
+      --border: rgba(255, 255, 255, 0.12);
+      --card-bg: #131d33;
+      --input-bg: #1b2845;
+      --input-fg: #f8fafc;
+      --pill-active-bg: #3b82f6;
+      --pill-active-fg: #ffffff;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--vscode-font-family, sans-serif);
@@ -228,26 +359,34 @@ class TypographyStudioViewProvider {
       padding: 12px;
       line-height: 1.4;
       user-select: none;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .header {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .logo-img {
       width: 32px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: 7px;
       object-fit: cover;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
     }
     .brand-text {
       display: flex;
       flex-direction: column;
       flex: 1;
+      min-width: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .brand-title {
       font-weight: 700;
@@ -256,22 +395,106 @@ class TypographyStudioViewProvider {
     }
     .brand-sub {
       font-size: 10px;
-      color: var(--vscode-descriptionForeground);
+      color: var(--muted);
     }
     .badge {
       font-size: 9px;
       background: var(--accent);
-      color: #fff;
-      padding: 2px 6px;
+      color: var(--accent-fg);
+      padding: 1px 6px;
       border-radius: 10px;
       font-weight: 700;
+    }
+    .theme-quick-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .theme-quick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .appearance-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover {
+      color: var(--fg);
+    }
+    .seg-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+    }
+    .vscode-theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vscode-theme-btn:hover {
+      border-color: var(--accent);
+    }
+    .theme-status-pill {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-transform: uppercase;
     }
     .section-label {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: var(--vscode-descriptionForeground);
+      color: var(--muted);
       margin-bottom: 6px;
       display: block;
     }
@@ -298,7 +521,7 @@ class TypographyStudioViewProvider {
     }
     .preset-btn.active {
       background: var(--accent);
-      color: #ffffff;
+      color: var(--accent-fg);
       border-color: var(--accent);
       font-weight: 600;
     }
@@ -320,7 +543,7 @@ class TypographyStudioViewProvider {
     .val-readout {
       font-family: monospace;
       font-size: 10px;
-      color: var(--vscode-descriptionForeground);
+      color: var(--muted);
     }
     select, input[type="text"] {
       background: var(--input-bg);
@@ -339,6 +562,7 @@ class TypographyStudioViewProvider {
       width: 100%;
       height: 4px;
       background: var(--card-bg);
+      accent-color: var(--accent);
       outline: none;
       border-radius: 2px;
       cursor: pointer;
@@ -350,6 +574,9 @@ class TypographyStudioViewProvider {
       margin-bottom: 8px;
       font-size: 11px;
       cursor: pointer;
+    }
+    .checkbox-row input {
+      accent-color: var(--accent);
     }
     .preview-card {
       background: var(--card-bg);
@@ -382,25 +609,57 @@ class TypographyStudioViewProvider {
     }
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-fg);
     }
     .btn-primary:hover {
       background: var(--accent-hover);
     }
     .btn-secondary {
-      background: transparent;
+      background: var(--card-bg);
       border-color: var(--border);
       color: var(--fg);
     }
     .btn-secondary:hover {
-      background: var(--card-bg);
+      border-color: var(--accent);
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <span class="brand-title">AJ-font</span>
-    <span class="badge">STUDIO</span>
+    <img class="logo-img" src="${logoUri}" alt="AJ-font">
+    <div class="brand-text">
+      <div class="brand-title-row">
+        <span class="brand-title">AJ-font</span>
+        <span class="badge">STUDIO</span>
+      </div>
+      <span class="brand-sub">by Jhilel Amine</span>
+    </div>
+    <button class="theme-quick-btn" id="quickThemeToggleBtn" title="Toggle Studio Light / Dark Mode" aria-label="Toggle Studio Light or Dark Mode">
+      <svg id="themeQuickIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+  </div>
+
+  <span class="section-label">Appearance & Mode</span>
+  <div class="appearance-card">
+    <div class="segmented-control" id="uiThemeSelector">
+      <button class="seg-btn active" data-theme-mode="auto">Auto</button>
+      <button class="seg-btn" data-theme-mode="light">Light</button>
+      <button class="seg-btn" data-theme-mode="dark">Dark</button>
+    </div>
+    <button class="vscode-theme-btn" id="vscodeThemeBtn" title="Switch VS Code editor between Light and Dark theme">
+      <span>VS Code Theme</span>
+      <span class="theme-status-pill" id="vscodeThemeLabel">Dark</span>
+    </button>
   </div>
 
   <span class="section-label">Typography Presets</span>
@@ -505,6 +764,14 @@ class TypographyStudioViewProvider {
     };
 
     let activePreset = 'modern';
+    let currentUiTheme = 'auto';
+    let currentVscodeKind = 'dark';
+
+    const quickThemeToggleBtn = document.getElementById('quickThemeToggleBtn');
+    const themeQuickIcon = document.getElementById('themeQuickIcon');
+    const uiThemeBtns = document.querySelectorAll('#uiThemeSelector .seg-btn');
+    const vscodeThemeBtn = document.getElementById('vscodeThemeBtn');
+    const vscodeThemeLabel = document.getElementById('vscodeThemeLabel');
 
     const presetBtns = document.querySelectorAll('.preset-btn');
     const fontSelect = document.getElementById('fontSelect');
@@ -522,6 +789,51 @@ class TypographyStudioViewProvider {
     const previewCode = document.getElementById('previewCode');
     const applyBtn = document.getElementById('applyBtn');
     const resetBtn = document.getElementById('resetBtn');
+
+    function updateQuickThemeIcon(effectiveTheme) {
+      if (effectiveTheme === 'light') {
+        themeQuickIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      } else {
+        themeQuickIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      }
+    }
+
+    function applyUiTheme(mode, persist = false) {
+      currentUiTheme = ['auto', 'light', 'dark'].includes(mode) ? mode : 'auto';
+      document.documentElement.setAttribute('data-theme', currentUiTheme);
+      uiThemeBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === currentUiTheme);
+      });
+      const effective = currentUiTheme === 'auto' ? currentVscodeKind : currentUiTheme;
+      updateQuickThemeIcon(effective);
+      if (persist) {
+        vscode.postMessage({ type: 'setUiTheme', theme: currentUiTheme });
+      }
+    }
+
+    function updateVscodeThemeLabel(kind) {
+      currentVscodeKind = kind === 'light' ? 'light' : 'dark';
+      vscodeThemeLabel.textContent = currentVscodeKind === 'light' ? 'Light' : 'Dark';
+      if (currentUiTheme === 'auto') {
+        updateQuickThemeIcon(currentVscodeKind);
+      }
+    }
+
+    uiThemeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyUiTheme(btn.getAttribute('data-theme-mode'), true);
+      });
+    });
+
+    quickThemeToggleBtn.addEventListener('click', () => {
+      const effective = currentUiTheme === 'auto' ? currentVscodeKind : currentUiTheme;
+      const next = effective === 'light' ? 'dark' : 'light';
+      applyUiTheme(next, true);
+    });
+
+    vscodeThemeBtn.addEventListener('click', () => {
+      vscode.postMessage({ type: 'toggleVscodeTheme' });
+    });
 
     function updatePreview() {
       const isCustom = fontSelect.value === '__custom__';
@@ -641,7 +953,18 @@ class TypographyStudioViewProvider {
     window.addEventListener('message', event => {
       const message = event.data;
       if (message.type === 'initialState') {
+        if (message.vscodeThemeKind) {
+          updateVscodeThemeLabel(message.vscodeThemeKind);
+        }
+        applyUiTheme(message.uiTheme || 'auto', false);
+
         const s = message.settings;
+        if (s.applyToTerminal !== undefined) {
+          syncTerminalCheck.checked = Boolean(s.applyToTerminal);
+        }
+        if (s.applyToMarkdown !== undefined) {
+          syncMarkdownCheck.checked = Boolean(s.applyToMarkdown);
+        }
         if (s.preset && PRESETS[s.preset]) {
           setPreset(s.preset);
         } else {
@@ -655,6 +978,8 @@ class TypographyStudioViewProvider {
           ligaturesCheck.checked = Boolean(s.fontLigatures);
           updatePreview();
         }
+      } else if (message.type === 'vscodeThemeChanged') {
+        updateVscodeThemeLabel(message.vscodeThemeKind);
       } else if (message.type === 'settingsReset') {
         setPreset('minimal');
       }
@@ -739,6 +1064,21 @@ function activate(context) {
       vscode.window.showInformationMessage(
         `AJ-font: Font ligatures ${next ? 'enabled' : 'disabled'}.`
       );
+    })
+  );
+
+  // Command: Toggle Light / Dark Mode
+  context.subscriptions.push(
+    vscode.commands.registerCommand('aj-font.toggleLightMode', async () => {
+      await toggleVscodeLightDarkMode(context);
+      provider.notifyThemeChange();
+    })
+  );
+
+  // Sync VS Code theme changes to the Webview Studio
+  context.subscriptions.push(
+    vscode.window.onDidChangeActiveColorTheme(() => {
+      provider.notifyThemeChange();
     })
   );
 }
