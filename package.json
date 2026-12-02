@@ -2,7 +2,7 @@
   "name": "aj-font",
   "displayName": "AJ-font — Professional Typography Studio",
   "description": "Customize VS Code editor, terminal, and markdown typography with curated presets, fonts, weights, line heights, and letter spacing.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "aj-font",
   "author": {
     "name": "Jhilel Amine",
@@ -31,6 +31,18 @@
     "onStartupFinished"
   ],
   "contributes": {
+    "themes": [
+      {
+        "label": "AJ-font Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/aj-font-dark-color-theme.json"
+      },
+      {
+        "label": "AJ-font Light",
+        "uiTheme": "vs",
+        "path": "./themes/aj-font-light-color-theme.json"
+      }
+    ],
     "commands": [
       {
         "command": "aj-font.openStudio",

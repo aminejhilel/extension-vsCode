@@ -161,7 +161,7 @@ async function toggleVscodeLightDarkMode(context) {
       await context.globalState.update('ajFontLastLightTheme', currentTheme);
     }
     const targetDark =
-      context.globalState.get('ajFontLastDarkTheme') || 'Default Dark Modern';
+      context.globalState.get('ajFontLastDarkTheme') || 'AJ-font Dark';
     await workbenchConfig.update(
       'colorTheme',
       targetDark,
@@ -176,7 +176,7 @@ async function toggleVscodeLightDarkMode(context) {
       await context.globalState.update('ajFontLastDarkTheme', currentTheme);
     }
     const targetLight =
-      context.globalState.get('ajFontLastLightTheme') || 'Default Light Modern';
+      context.globalState.get('ajFontLastLightTheme') || 'AJ-font Light';
     await workbenchConfig.update(
       'colorTheme',
       targetLight,
