@@ -13,7 +13,7 @@ AJ-font is a native Visual Studio Code extension that provides a centralized stu
   -  **Modern:** Cascadia Code / Segoe UI with crisp metrics.
   -  **Minimal:** Native Consolas monospace for distraction-free coding.
   -  **Developer:** JetBrains Mono & Fira Code with full coding ligatures (`=>`, `!=`, `===`).
-  - 📜 **Elegant:** Fira Code / Operator Mono light weights with generous line height.
+  -  **Elegant:** Fira Code / Operator Mono light weights with generous line height.
   - 📖 **Reading:** Cascadia Mono with large scales for reading technical documentation.
   - 🌍 **Arabic Typography:** Cairo & Amiri for bilingual and RTL development.
 - **Granular Controls:**
