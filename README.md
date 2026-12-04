@@ -33,7 +33,7 @@ AJ-font is a native Visual Studio Code extension that provides a centralized stu
 
 ---
 
-## 📦 Installation & Usage
+## Installation & Usage
 
 1. Open Visual Studio Code.
 2. In the Activity Bar (left sidebar), click the **AJ-font** icon.
