@@ -2,7 +2,7 @@
 
 AJ-font is a native Visual Studio Code extension that provides a centralized studio to customize your editor, terminal, and markdown typography with curated presets, fonts, weights, line heights, and letter spacing.
 
------------
+--------
 
 ##  Features
 
