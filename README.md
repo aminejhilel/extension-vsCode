@@ -31,7 +31,7 @@ AJ-font is a native Visual Studio Code extension that provides a centralized stu
   - `AJ-font: Toggle Font Ligatures`
   - `AJ-font: Toggle Light / Dark Mode`
 
----
+-----
 
 ## Installation & Usage
 
